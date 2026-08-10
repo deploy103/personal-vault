@@ -1,0 +1,58 @@
+services:
+  medas:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    depends_on:
+      medas-api:
+        condition: service_healthy
+    expose:
+      - "8006"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8006/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - medas-internal
+      - mvtp-web-net
+
+  medas-api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      VAULT_PUBLIC_BASE_URL: ${VAULT_PUBLIC_BASE_URL:-http://localhost:8006}
+      VAULT_CORS_ORIGIN: ${VAULT_CORS_ORIGIN:-http://localhost:8006}
+      VAULT_STORAGE_DIR: /app/storage
+      VAULT_DATABASE_URL: sqlite:////app/storage/vault.db
+      VAULT_STORAGE_QUOTA_BYTES: ${VAULT_STORAGE_QUOTA_BYTES:-53687091200}
+      VAULT_MAX_UPLOAD_BYTES: ${VAULT_MAX_UPLOAD_BYTES:-536870912}
+      VAULT_ACCESS_TOKEN_MINUTES: ${VAULT_ACCESS_TOKEN_MINUTES:-720}
+    expose:
+      - "8000"
+    volumes:
+      - type: bind
+        source: ./storage
+        target: /app/storage
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - medas-internal
+
+networks:
+  medas-internal:
+    internal: true
+  mvtp-web-net:
+    external: true

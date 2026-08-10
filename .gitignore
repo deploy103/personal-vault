@@ -10,8 +10,29 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
+.pypirc
+.netrc
+*.tfvars
+*.pfx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+service-account*.json
+service_account*.json
+vault.yml
+ansible-vault.yml
+.vault_pass*
+coverage/
+.coverage
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
 # Local-only secrets and data
 .env
+.env.*
+!.env.example
 id.txt
 server.txt
 storage/
@@ -26,6 +47,36 @@ storage/
 
 # OS/editor noise
 .DS_Store
+data/
+uploads/
+storage/
+backups/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.log
+*.pem
+*.key
+*.crt
+*.p12
+credentials*
+.npmrc
+kubeconfig
+*.tfstate
+*.tfstate.*
+*.dump
+*.bak
+*.backup
+*.tar
+*.tar.gz
+*.tgz
+backup*.zip
+build/
+.cache/
 Thumbs.db
 .idea/
 .vscode/
